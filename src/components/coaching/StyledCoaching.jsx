@@ -28,7 +28,7 @@ export default function StyledCoaching() {
             <TextLink as={Link} to="/coaching#o-que-faz">Veja o que acontece no processo</TextLink>
           </div>
           <Artwork>
-            <img src={mandala} width="748" height="740" alt="Mandala em tons de laranja" />
+            <img src={mandala} width="579" height="579" alt="Mandala em tons de laranja" />
           </Artwork>
         </HeroGrid>
       </ProductHero>

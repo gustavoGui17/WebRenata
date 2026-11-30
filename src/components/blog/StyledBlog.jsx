@@ -1,6 +1,6 @@
 import styled from 'styled-components'
 import texture from '../../img/oraculo/oraculo-textura.webp'
-import blogImage from '../../img/blog.jpg'
+import blogImage from '../../img/bloog.png'
 import { Link } from '../../router.jsx'
 import { PrimaryButton, TextLink } from '../shared/Shared.js'
 import {
@@ -52,7 +52,7 @@ export default function StyledBlog() {
             <TextLink as={Link} to="/blog#ultimas-reflexoes">Leia as últimas reflexões</TextLink>
           </div>
           <BlogArtwork>
-            <img src={blogImage} width="1667" height="1546" alt="Ilustração do blog da Renata Lis" fetchPriority="high" />
+            <img src={blogImage} width="855" height="887" alt="Ilustração do blog da Renata Lis" fetchPriority="high" />
           </BlogArtwork>
         </HeroGrid>
       </ProductHero>

@@ -1,24 +1,26 @@
 import { createContext, useContext, useEffect, useState } from 'react'
 
-const RouteContext = createContext({ pathname: '/', navigate: () => {} })
+const RouteContext = createContext({ pathname: '/', hash: '', navigate: () => {} })
 
 const normalize = (value) => value.replace(/\/+$/, '') || '/'
 
 const scrollToTarget = () => {
   const id = window.location.hash.slice(1)
-  if (id) {
+  if (id && id !== 'inicio') {
     document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' })
   } else {
-    window.scrollTo({ top: 0 })
+    window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 }
 
 export function RouterProvider({ children }) {
   const [pathname, setPathname] = useState(() => normalize(window.location.pathname))
+  const [hash, setHash] = useState(() => window.location.hash)
 
   useEffect(() => {
     const onPopState = () => {
       setPathname(normalize(window.location.pathname))
+      setHash(window.location.hash)
       setTimeout(scrollToTarget, 60)
     }
     window.addEventListener('popstate', onPopState)
@@ -38,7 +40,7 @@ export function RouterProvider({ children }) {
     window.dispatchEvent(new PopStateEvent('popstate'))
   }
 
-  return <RouteContext.Provider value={{ pathname, navigate }}>{children}</RouteContext.Provider>
+  return <RouteContext.Provider value={{ pathname, hash, navigate }}>{children}</RouteContext.Provider>
 }
 
 export function useRoute() {

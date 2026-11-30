@@ -1,6 +1,6 @@
 import styled from 'styled-components'
 import texture from '../../img/oraculo/oraculo-textura.webp'
-import ebook from '../../img/e-book.png'
+import ebook from '../../img/ebook.png'
 import { Link } from '../../router.jsx'
 import { PrimaryButton, TextLink } from '../shared/Shared.js'
 import {
@@ -49,7 +49,7 @@ export default function StyledEbooks() {
             <PurchaseNote>Guias digitais de autoconhecimento · Conheça todos os e-books</PurchaseNote>
           </div>
           <EbookArtwork>
-            <img src={ebook} width="1200" height="1200" alt="Imagem dos e-books" />
+            <img src={ebook} width="876" height="887" alt="Imagem dos e-books" />
           </EbookArtwork>
         </EbooksHeroGrid>
       </ProductHero>

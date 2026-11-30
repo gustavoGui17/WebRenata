@@ -507,7 +507,7 @@ function BlogPostContact() {
           <p>Se você está repensando uma escolha ou quer criar uma experiência para sua equipe, me conte um pouco do seu momento.</p>
         </Copy>
         <Actions>
-          <PrimaryButton as={Link} to="/#contato">Conversar sobre um processo</PrimaryButton>
+          <PrimaryButton as={Link} to="/#contato">Escrever para Renata</PrimaryButton>
           <TextLink as={Link} to="/minha-historia">Conheça minha trajetória</TextLink>
         </Actions>
       </SectionGrid>

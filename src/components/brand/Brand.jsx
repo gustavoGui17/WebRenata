@@ -29,7 +29,7 @@ const BrandLink = styled(Link)`
 
 export default function Brand() {
   return (
-    <BrandLink to="/#inicio">
+    <BrandLink to="/">
       <span>Renata Lis <small>Coaching com Arte</small></span>
       <img src={logo} width="580" height="249" alt="" />
     </BrandLink>

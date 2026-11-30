@@ -1,52 +1,25 @@
+import { useState } from 'react'
 import styled from 'styled-components'
 import Brand from '../brand/Brand.jsx'
-import Social from '../social/Social.jsx'
-import { Icon } from '../symbols/Symbols.jsx'
-import { Link } from '../../router.jsx'
+import { Link, useRoute } from '../../router.jsx'
+
+const navItems = [
+  { to: '/', label: 'Início' },
+  { to: '/#sobre', label: 'Sobre' },
+  { to: '/antroposofia', label: 'Antroposofia' },
+  { to: '/journal', label: 'Journal' },
+  { to: '/oraculo', label: 'Oráculo' },
+  { to: '/#caminhos', label: 'Coaching', match: ['/#caminhos', '/coaching'] },
+  { to: '/ebooks', label: 'E-books' },
+  { to: '/blog', label: 'Blog' },
+  { to: '/#contato', label: 'Contato' },
+]
 
 const HeaderWrapper = styled.header`
   position: sticky;
   top: 0;
   z-index: 10;
   box-shadow: 0 6px 22px #18384512;
-`
-
-const Topbar = styled.div`
-  background: var(--brand-bar);
-  color: #fff9f7;
-`
-
-const TopInner = styled.div`
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding-left: 7.35%;
-  padding-right: 4%;
-  min-height: clamp(48px, 3.85vw, 64px);
-
-  @media (max-width: 760px) {
-    padding-inline: 5%;
-  }
-`
-
-const Workshops = styled(Link)`
-  display: flex;
-  align-items: center;
-  gap: .7rem;
-  text-decoration: none;
-  text-transform: uppercase;
-  font-size: clamp(.75rem, 1.2vw, 1.15rem);
-  font-weight: 600;
-
-  svg {
-    width: 34px;
-    height: 34px;
-  }
-
-  &:hover {
-    text-decoration: underline;
-    text-underline-offset: 4px;
-  }
 `
 
 const HeaderBar = styled.div`
@@ -67,11 +40,51 @@ const HeaderBar = styled.div`
 
   @media (max-width: 760px) {
     min-height: auto;
-    flex-direction: column;
-    align-items: flex-start;
+    gap: 1rem;
     padding-inline: 5%;
-    padding-block: 1.3rem 1rem;
-    gap: 1.15rem;
+    padding-block: 1rem;
+  }
+`
+
+const MenuButton = styled.button`
+  display: none;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: .55rem;
+  border: 1px solid var(--line);
+  border-radius: .4rem;
+  background: transparent;
+  cursor: pointer;
+
+  span {
+    display: block;
+    width: 100%;
+    height: 2px;
+    background: var(--ink);
+    transition: transform .2s ease, opacity .2s ease;
+  }
+
+  span + span {
+    margin-top: 5px;
+  }
+
+  &[aria-expanded='true'] span:nth-child(1) {
+    transform: translateY(7px) rotate(45deg);
+  }
+
+  &[aria-expanded='true'] span:nth-child(2) {
+    opacity: 0;
+  }
+
+  &[aria-expanded='true'] span:nth-child(3) {
+    transform: translateY(-7px) rotate(-45deg);
+  }
+
+  @media (max-width: 760px) {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    justify-content: center;
   }
 `
 
@@ -94,6 +107,11 @@ const Nav = styled.nav`
       text-decoration: underline;
       text-underline-offset: 4px;
     }
+
+    &[aria-current='page'] {
+      color: var(--petrol);
+      box-shadow: inset 0 -3px 0 var(--magenta);
+    }
   }
 
   @media (max-width: 1050px) {
@@ -110,42 +128,74 @@ const Nav = styled.nav`
   }
 
   @media (max-width: 760px) {
-    width: 100%;
+    display: ${({ $open }) => ($open ? 'flex' : 'none')};
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    width: auto;
+    flex: none;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
     justify-content: flex-start;
-    flex-wrap: wrap;
+    gap: 0;
+    padding: .5rem 5% 1rem;
     border-left: 0;
-    padding-left: 0;
-    gap: .35rem 1rem;
-    font-size: .95rem;
+    border-top: 1px solid var(--line);
+    background: #fffcf7;
+    box-shadow: 0 12px 22px #18384512;
+    font-size: 1rem;
 
     a {
-      padding-block: .3rem;
+      padding-block: .65rem;
+      border-bottom: 1px solid var(--line);
+    }
+
+    a[aria-current='page'] {
+      background: var(--mist);
+      box-shadow: inset 3px 0 0 var(--magenta);
+    }
+
+    a:last-child {
+      border-bottom: 0;
     }
   }
 `
 
 export default function StyledHeader() {
+  const [menuOpen, setMenuOpen] = useState(false)
+  const { pathname, hash } = useRoute()
+  const current = pathname === '/' && hash ? `${pathname}${hash}` : pathname
+  const isActive = (item) => (item.match ?? [item.to]).some((target) =>
+    target === '/' ? current === '/' : current === target || current.startsWith(`${target}/`)
+  )
+
   return (
     <HeaderWrapper id="inicio">
-      <Topbar>
-        <TopInner>
-          <Social />
-          <Workshops to="/#contato">
-            <Icon name="calendar" /> Atendimentos e workshops
-          </Workshops>
-        </TopInner>
-      </Topbar>
       <HeaderBar>
         <Brand />
-        <Nav aria-label="Navegação principal">
-          <Link to="/#sobre">Sobre</Link>
-          <Link to="/antroposofia">Antroposofia</Link>
-          <Link to="/journal">Journal</Link>
-          <Link to="/oraculo">Oráculo</Link>
-          <Link to="/#caminhos">Coaching</Link>
-          <Link to="/ebooks">E-books</Link>
-          <Link to="/blog">Blog</Link>
-          <Link to="/#contato">Contato</Link>
+        <MenuButton
+          type="button"
+          aria-label={menuOpen ? 'Fechar menu' : 'Abrir menu'}
+          aria-expanded={menuOpen}
+          aria-controls="navegacao-principal"
+          onClick={() => setMenuOpen((open) => !open)}
+        >
+          <span />
+          <span />
+          <span />
+        </MenuButton>
+        <Nav id="navegacao-principal" $open={menuOpen} aria-label="Navegação principal" onClick={() => setMenuOpen(false)}>
+          {navItems.map((item) => (
+            <Link
+              key={item.to}
+              to={item.to}
+              aria-current={isActive(item) ? 'page' : undefined}
+            >
+              {item.label}
+            </Link>
+          ))}
         </Nav>
       </HeaderBar>
     </HeaderWrapper>
