@@ -1,6 +1,6 @@
 import styled from 'styled-components'
 import texture from '../../img/oraculo/oraculo-textura.webp'
-import blogImage from '../../img/bloog.png'
+import blogImage from '../../img/blogg.png'
 import { Link } from '../../router.jsx'
 import { PrimaryButton, TextLink } from '../shared/Shared.js'
 import {
@@ -23,17 +23,16 @@ const HeroNote = styled.p`
   color: var(--muted);
 `
 
+const BlogHeroGrid = styled(HeroGrid)`
+  grid-template-columns: minmax(0, 1fr) minmax(0, 31rem);
+
+  @media (max-width: 760px) {
+    grid-template-columns: 1fr;
+  }
+`
+
 const BlogArtwork = styled(Artwork)`
   width: min(100%, 31rem);
-  padding: clamp(.6rem, 1.4vw, 1rem);
-  background: #fff;
-  border-radius: .6rem;
-  box-shadow: 0 14px 32px #18384514;
-
-  img {
-    display: block;
-    border-radius: .35rem;
-  }
 `
 
 const ContactActions = styled(Actions)`
@@ -44,7 +43,7 @@ export default function StyledBlog() {
   return (
     <ProductPage>
       <ProductHero $texture={texture} aria-labelledby="blog-title">
-        <HeroGrid>
+        <BlogHeroGrid>
           <div>
             <h1 id="blog-title">Blog: <em>reflexões para o caminho</em></h1>
             <Lead>Textos sobre os ritmos do ano, a arte, a antroposofia e o desenvolvimento humano, escritos a partir da escuta do cotidiano.</Lead>
@@ -52,9 +51,9 @@ export default function StyledBlog() {
             <TextLink as={Link} to="/blog#ultimas-reflexoes">Leia as últimas reflexões</TextLink>
           </div>
           <BlogArtwork>
-            <img src={blogImage} width="855" height="887" alt="Ilustração do blog da Renata Lis" fetchPriority="high" />
+            <img src={blogImage} width="896" height="887" alt="Ilustração do blog da Renata Lis" fetchPriority="high" />
           </BlogArtwork>
-        </HeroGrid>
+        </BlogHeroGrid>
       </ProductHero>
       <BlogList />
       <ContactSection aria-labelledby="blog-contact-title">

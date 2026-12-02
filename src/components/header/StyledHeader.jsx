@@ -9,7 +9,7 @@ const navItems = [
   { to: '/antroposofia', label: 'Antroposofia' },
   { to: '/journal', label: 'Journal' },
   { to: '/oraculo', label: 'Oráculo' },
-  { to: '/#caminhos', label: 'Coaching', match: ['/#caminhos', '/coaching'] },
+  { to: '/#caminhos', label: 'Trabalhos', match: ['/#caminhos', '/coaching'] },
   { to: '/ebooks', label: 'E-books' },
   { to: '/blog', label: 'Blog' },
   { to: '/#contato', label: 'Contato' },

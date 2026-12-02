@@ -226,6 +226,12 @@ const ModalActions = styled.div`
   margin-top: .25rem;
 `
 
+const StatusMessage = styled.p`
+  margin: 0;
+  font-weight: 600;
+  color: ${({ $tone }) => ($tone === 'error' ? '#a1273b' : '#1f6b45')};
+`
+
 const options = [
   {
     icon: 'lotus',
@@ -247,15 +253,21 @@ const options = [
   },
 ]
 
+const contactEndpoint = import.meta.env.VITE_CONTACT_FORM_ENDPOINT || 'https://formsubmit.co/ajax/contato@renatalis.com.br'
+
 export default function StyledContato() {
   const [activeOption, setActiveOption] = useState(null)
+  const [status, setStatus] = useState('idle')
   const nameInputRef = useRef(null)
 
   useEffect(() => {
     if (!activeOption) return
 
     const onKeyDown = (event) => {
-      if (event.key === 'Escape') setActiveOption(null)
+      if (event.key === 'Escape') {
+        setStatus('idle')
+        setActiveOption(null)
+      }
     }
 
     const previousOverflow = document.body.style.overflow
@@ -269,16 +281,57 @@ export default function StyledContato() {
     }
   }, [activeOption])
 
-  const handleSubmit = (event) => {
+  const openOption = (option) => {
+    setStatus('idle')
+    setActiveOption(option)
+  }
+
+  const closeModal = () => {
+    setStatus('idle')
+    setActiveOption(null)
+  }
+
+  const handleSubmit = async (event) => {
     event.preventDefault()
-    const data = new FormData(event.currentTarget)
+    const form = event.currentTarget
+    const data = new FormData(form)
     const name = (data.get('name') ?? '').toString().trim()
     const email = (data.get('email') ?? '').toString().trim()
     const message = (data.get('message') ?? '').toString().trim()
+    const subject = activeOption.subject
     const body = `Nome: ${name}\nE-mail: ${email}\n\n${message}`
 
-    window.location.href = `mailto:contato@renatalis.com.br?subject=${encodeURIComponent(activeOption.subject)}&body=${encodeURIComponent(body)}`
-    setActiveOption(null)
+    if (!contactEndpoint) {
+      window.location.href = `mailto:contato@renatalis.com.br?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`
+      closeModal()
+      return
+    }
+
+    setStatus('sending')
+
+    try {
+      const response = await fetch(contactEndpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({
+          name,
+          email,
+          message,
+          subject,
+          _subject: subject,
+          _replyto: email,
+          _template: 'table',
+          _captcha: 'false',
+        }),
+      })
+
+      if (!response.ok) throw new Error('Falha ao enviar')
+
+      form.reset()
+      setStatus('sent')
+    } catch {
+      setStatus('error')
+    }
   }
 
   return (
@@ -298,7 +351,7 @@ export default function StyledContato() {
           <ul>
             {options.map((option) => (
               <li key={option.title}>
-                <button type="button" onClick={() => setActiveOption(option)}>
+                <button type="button" onClick={() => openOption(option)}>
                   <Icon name={option.icon} />
                   <span><strong>{option.title}</strong><small>{option.text}</small></span>
                 </button>
@@ -315,31 +368,41 @@ export default function StyledContato() {
       </ContactFooter>
       {activeOption && (
         <ModalOverlay onClick={(event) => {
-          if (event.target === event.currentTarget) setActiveOption(null)
+          if (event.target === event.currentTarget) closeModal()
         }}>
           <Modal role="dialog" aria-modal="true" aria-labelledby="email-modal-title">
             <ModalHeader>
               <div>
                 <h3 id="email-modal-title">{activeOption.title}</h3>
-                <p>Preencha seus dados para abrir seu aplicativo de e-mail.</p>
+                <p>Assunto: {activeOption.subject}</p>
               </div>
-              <CloseButton type="button" aria-label="Fechar" onClick={() => setActiveOption(null)}>×</CloseButton>
+              <CloseButton type="button" aria-label="Fechar" onClick={closeModal}>×</CloseButton>
             </ModalHeader>
             <EmailForm onSubmit={handleSubmit}>
               <label>
                 Nome
-                <input ref={nameInputRef} name="name" type="text" required />
+                <input ref={nameInputRef} name="name" type="text" required disabled={status === 'sending'} />
               </label>
               <label>
                 E-mail
-                <input name="email" type="email" required />
+                <input name="email" type="email" required disabled={status === 'sending'} />
               </label>
               <label>
                 Mensagem
-                <textarea name="message" required />
+                <textarea name="message" required disabled={status === 'sending'} />
               </label>
+              {status === 'sent' && (
+                <StatusMessage role="status">Mensagem enviada! Em breve entrarei em contato.</StatusMessage>
+              )}
+              {status === 'error' && (
+                <StatusMessage $tone="error" role="alert">
+                  Não foi possível enviar agora. Escreva para contato@renatalis.com.br.
+                </StatusMessage>
+              )}
               <ModalActions>
-                <PrimaryButton as="button" type="submit">Enviar e-mail</PrimaryButton>
+                <PrimaryButton as="button" type="submit" disabled={status === 'sending'}>
+                  {status === 'sending' ? 'Enviando…' : 'Enviar e-mail'}
+                </PrimaryButton>
               </ModalActions>
             </EmailForm>
           </Modal>
