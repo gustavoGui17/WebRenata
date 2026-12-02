@@ -1,7 +1,8 @@
+import { useEffect, useRef, useState } from 'react'
 import styled from 'styled-components'
 import Social from '../social/Social.jsx'
 import { Icon } from '../symbols/Symbols.jsx'
-import { Label, Wrap } from '../shared/Shared.js'
+import { Label, PrimaryButton, Wrap } from '../shared/Shared.js'
 
 const ContactSection = styled.section`
   border-top: 1px solid #d9e3d2;
@@ -74,13 +75,19 @@ const ContactOptions = styled.div`
     border-top: 1px solid #d9ddcd;
   }
 
-  a {
+  button {
     display: grid;
     grid-template-columns: 1.9rem minmax(0, 1fr);
     align-items: center;
     gap: .9rem;
+    width: 100%;
     padding: .8rem .35rem;
-    text-decoration: none;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
 
     &:hover {
       background: #fffdf6;
@@ -134,12 +141,97 @@ const EmailLink = styled.a`
   }
 `
 
+const ModalOverlay = styled.div`
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background: #18384599;
+`
+
+const Modal = styled.div`
+  width: min(100%, 34rem);
+  max-height: calc(100vh - 2rem);
+  overflow-y: auto;
+  padding: clamp(1.25rem, 3vw, 2rem);
+  border-radius: 1rem;
+  background: var(--paper);
+  box-shadow: 0 24px 60px #102c3840;
+`
+
+const ModalHeader = styled.div`
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+
+  h3 {
+    margin: 0;
+  }
+
+  p {
+    margin-top: .5rem;
+    color: var(--muted);
+  }
+`
+
+const CloseButton = styled.button`
+  flex: none;
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink);
+  font-size: 1.25rem;
+  line-height: 1;
+  cursor: pointer;
+`
+
+const EmailForm = styled.form`
+  display: grid;
+  gap: 1rem;
+  margin-top: 1.5rem;
+
+  label {
+    display: grid;
+    gap: .35rem;
+    font-weight: 600;
+  }
+
+  input,
+  textarea {
+    width: 100%;
+    padding: .7rem .8rem;
+    border: 1px solid var(--line);
+    border-radius: .5rem;
+    background: #fffdf8;
+    color: var(--ink);
+    font: inherit;
+  }
+
+  textarea {
+    min-height: 7rem;
+    resize: vertical;
+  }
+`
+
+const ModalActions = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .75rem 1rem;
+  margin-top: .25rem;
+`
+
 const options = [
   {
     icon: 'lotus',
     title: 'Atendimento individual',
     text: 'Converse sobre seu momento e o que você quer trabalhar.',
-    subject: 'Atendimento%20individual',
+    subject: 'Atendimento individual',
   },
   {
     icon: 'calendar',
@@ -151,11 +243,44 @@ const options = [
     icon: 'people',
     title: 'Para equipes',
     text: 'Conte o que você gostaria de desenvolver com sua equipe.',
-    subject: 'Para%20equipes',
+    subject: 'Para equipes',
   },
 ]
 
 export default function StyledContato() {
+  const [activeOption, setActiveOption] = useState(null)
+  const nameInputRef = useRef(null)
+
+  useEffect(() => {
+    if (!activeOption) return
+
+    const onKeyDown = (event) => {
+      if (event.key === 'Escape') setActiveOption(null)
+    }
+
+    const previousOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    document.addEventListener('keydown', onKeyDown)
+    nameInputRef.current?.focus()
+
+    return () => {
+      document.body.style.overflow = previousOverflow
+      document.removeEventListener('keydown', onKeyDown)
+    }
+  }, [activeOption])
+
+  const handleSubmit = (event) => {
+    event.preventDefault()
+    const data = new FormData(event.currentTarget)
+    const name = (data.get('name') ?? '').toString().trim()
+    const email = (data.get('email') ?? '').toString().trim()
+    const message = (data.get('message') ?? '').toString().trim()
+    const body = `Nome: ${name}\nE-mail: ${email}\n\n${message}`
+
+    window.location.href = `mailto:contato@renatalis.com.br?subject=${encodeURIComponent(activeOption.subject)}&body=${encodeURIComponent(body)}`
+    setActiveOption(null)
+  }
+
   return (
     <ContactSection id="contato" aria-labelledby="contact-title">
       <ContactGrid>
@@ -171,12 +296,12 @@ export default function StyledContato() {
         <ContactOptions>
           <h3>Como posso ajudar?</h3>
           <ul>
-            {options.map(({ icon, title, text, subject }) => (
-              <li key={title}>
-                <a href={`mailto:contato@renatalis.com.br?subject=${subject}`}>
-                  <Icon name={icon} />
-                  <span><strong>{title}</strong><small>{text}</small></span>
-                </a>
+            {options.map((option) => (
+              <li key={option.title}>
+                <button type="button" onClick={() => setActiveOption(option)}>
+                  <Icon name={option.icon} />
+                  <span><strong>{option.title}</strong><small>{option.text}</small></span>
+                </button>
               </li>
             ))}
           </ul>
@@ -188,6 +313,38 @@ export default function StyledContato() {
         </EmailLink>
         <Social compact />
       </ContactFooter>
+      {activeOption && (
+        <ModalOverlay onClick={(event) => {
+          if (event.target === event.currentTarget) setActiveOption(null)
+        }}>
+          <Modal role="dialog" aria-modal="true" aria-labelledby="email-modal-title">
+            <ModalHeader>
+              <div>
+                <h3 id="email-modal-title">{activeOption.title}</h3>
+                <p>Preencha seus dados para abrir seu aplicativo de e-mail.</p>
+              </div>
+              <CloseButton type="button" aria-label="Fechar" onClick={() => setActiveOption(null)}>×</CloseButton>
+            </ModalHeader>
+            <EmailForm onSubmit={handleSubmit}>
+              <label>
+                Nome
+                <input ref={nameInputRef} name="name" type="text" required />
+              </label>
+              <label>
+                E-mail
+                <input name="email" type="email" required />
+              </label>
+              <label>
+                Mensagem
+                <textarea name="message" required />
+              </label>
+              <ModalActions>
+                <PrimaryButton as="button" type="submit">Enviar e-mail</PrimaryButton>
+              </ModalActions>
+            </EmailForm>
+          </Modal>
+        </ModalOverlay>
+      )}
     </ContactSection>
   )
 }
